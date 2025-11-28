@@ -19,7 +19,7 @@
                         :current="request()->routeIs('dashboard')"
                         wire:navigate
                     >
-                        {{ __('Employees') }}
+                        {{ __('Dashboard') }}
                     </flux:navlist.item>
                     <flux:navlist.item
                         icon="layout-grid"

@@ -7,19 +7,19 @@
         @endif
 
         <div class="grid gap-4 md:grid-cols-3">
-            <div class="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
-                <p class="text-sm font-medium text-zinc-500">Total Employees</p>
-                <p class="mt-3 text-3xl font-semibold text-zinc-900 dark:text-white">
+            <div class="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-orange-300">
+                <p class="text-sm font-medium text-zinc-900">Total Employees</p>
+                <p class="mt-3 text-3xl font-semibold text-black-900 dark:text-black">
                     {{ number_format($stats['totalEmployees']) }}
                 </p>
-                <p class="text-xs text-zinc-500">All active profiles</p>
+                <p class="text-xs text-zinc-900">All active profiles</p>
             </div>
-            <div class="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
-                <p class="text-sm font-medium text-zinc-500">Active Departments</p>
-                <p class="mt-3 text-3xl font-semibold text-zinc-900 dark:text-white">
+            <div class="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-gray-300">
+                <p class="text-sm font-medium text-zinc-900">Active Departments</p>
+                <p class="mt-3 text-3xl font-semibold text-zinc-900 dark:text-black">
                     {{ number_format($stats['activeDepartments']) }}
                 </p>
-                <p class="text-xs text-zinc-500">With at least one collaborator</p>
+                <p class="text-xs text-zinc-900">With at least one collaborator</p>
             </div>
             <div class="rounded-2xl border border-indigo-200 bg-indigo-50 p-6 shadow-sm dark:border-indigo-800 dark:bg-indigo-900/40">
                 <p class="text-sm font-medium text-indigo-700 dark:text-indigo-200">Average Salary</p>
