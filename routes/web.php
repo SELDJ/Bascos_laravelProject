@@ -17,6 +17,13 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/employees', [EmployeeController::class, 'store'])->name('employees.store');
     Route::put('/employees/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
     Route::delete('/employees/{employee}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
+    Route::get('/employees/export/pdf', [EmployeeController::class, 'exportPdf'])->name('employees.export.pdf');
+
+    Route::prefix('trash')->name('trash.')->group(function () {
+        Route::get('/', [EmployeeController::class, 'trash'])->name('index');
+        Route::post('/restore/{id}', [EmployeeController::class, 'restore'])->name('restore');
+        Route::delete('/force-delete/{id}', [EmployeeController::class, 'forceDelete'])->name('force-delete');
+    });
 
     Route::get('/departments', [DepartmentController::class, 'index'])->name('departments.index');
     Route::post('/departments', [DepartmentController::class, 'store'])->name('departments.store');

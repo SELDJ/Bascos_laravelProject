@@ -51,7 +51,7 @@
                     </div>
                 @endif
 
-                <form action="{{ route('employees.store') }}" method="POST" class="space-y-4">
+                <form action="{{ route('employees.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                     @csrf
                     <div class="grid gap-4 md:grid-cols-2">
                         <div>
@@ -221,6 +221,39 @@
                         </div>
                     </div>
 
+                    <div>
+                        <label class="text-sm font-medium text-zinc-700 dark:text-zinc-100">Photo</label>
+                        <div id="photo-preview-container-create" class="mb-2" style="display: none;">
+                            <img id="photo-preview-create" src="" alt="Photo preview" class="h-20 w-20 rounded-full object-cover border-2 border-zinc-300 dark:border-zinc-600">
+                        </div>
+                        <input
+                            type="file"
+                            name="photo"
+                            id="photo-input-create"
+                            accept="image/jpeg,image/jpg,image/png"
+                            class="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                            onchange="
+                                const file = this.files[0];
+                                const preview = document.getElementById('photo-preview-create');
+                                const container = document.getElementById('photo-preview-container-create');
+                                if (file && file.type.match('image.*')) {
+                                    const reader = new FileReader();
+                                    reader.onload = function(e) {
+                                        preview.src = e.target.result;
+                                        container.style.display = 'block';
+                                    };
+                                    reader.readAsDataURL(file);
+                                } else {
+                                    container.style.display = 'none';
+                                }
+                            "
+                        />
+                        <p class="mt-1 text-xs text-zinc-500">JPG/PNG only, maximum 2MB</p>
+                        @error('photo', 'createEmployee')
+                            <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
+                        @enderror
+                    </div>
+
                     <div class="flex items-center justify-end">
                         <button
                             type="submit"
@@ -253,18 +286,79 @@
         </div>
 
         <div class="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
-            <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+            <div class="mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div>
                     <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">Employee Directory</h2>
                     <p class="text-sm text-zinc-500">Track every profile with related department and compensation.</p>
                 </div>
-                <span class="text-xs font-semibold uppercase tracking-wide text-zinc-500">{{ $employees->total() }} records</span>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wide text-zinc-500">{{ $employees->total() }} records</span>
+                    <form action="{{ route('employees.export.pdf') }}" method="GET" class="inline">
+                        @if(request('search'))
+                            <input type="hidden" name="search" value="{{ request('search') }}">
+                        @endif
+                        @if(request('department_id'))
+                            <input type="hidden" name="department_id" value="{{ request('department_id') }}">
+                        @endif
+                        <button
+                            type="submit"
+                            class="inline-flex items-center rounded-xl bg-red-600 px-3 py-1.5 text-xs font-semibold text-white shadow hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+                        >
+                            Export PDF
+                        </button>
+                    </form>
+                </div>
             </div>
+
+            <!-- Search and Filter Section -->
+            <form method="GET" action="{{ route('dashboard') }}" class="mb-4 flex flex-col gap-3 md:flex-row md:items-end">
+                <div class="flex-1">
+                    <label class="text-sm font-medium text-zinc-700 dark:text-zinc-100">Search</label>
+                    <input
+                        type="text"
+                        name="search"
+                        value="{{ $search ?? '' }}"
+                        placeholder="Search by name, email, or job title..."
+                        class="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                    />
+                </div>
+                <div class="md:w-48">
+                    <label class="text-sm font-medium text-zinc-700 dark:text-zinc-100">Department</label>
+                    <select
+                        name="department_id"
+                        class="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                    >
+                        <option value="">All Departments</option>
+                        @foreach ($departments as $department)
+                            <option value="{{ $department->id }}" @selected(($selectedDepartment ?? '') == $department->id)>
+                                {{ $department->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="flex gap-2">
+                    <button
+                        type="submit"
+                        class="inline-flex items-center rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                        Filter
+                    </button>
+                    @if(request('search') || request('department_id'))
+                        <a
+                            href="{{ route('dashboard') }}"
+                            class="inline-flex items-center rounded-xl border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 shadow hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                        >
+                            Clear
+                        </a>
+                    @endif
+                </div>
+            </form>
 
             <div class="mt-4 overflow-x-auto">
                 <table class="min-w-full divide-y divide-zinc-200 text-sm dark:divide-zinc-700">
                     <thead class="bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500 dark:bg-zinc-800 dark:text-zinc-300">
                         <tr>
+                            <th class="px-4 py-3 text-left">Avatar</th>
                             <th class="px-4 py-3 text-left">Employee</th>
                             <th class="px-4 py-3 text-left">Department</th>
                             <th class="px-4 py-3 text-left">Email</th>
@@ -281,6 +375,15 @@
                                 $bagHasErrors = $errors->getBag($bag)->isNotEmpty();
                             @endphp
                             <tr class="align-top">
+                                <td class="px-4 py-4">
+                                    @if($employee->photo)
+                                        <img src="{{ asset('storage/' . $employee->photo) }}" alt="{{ $employee->full_name }}" class="h-10 w-10 rounded-full object-cover">
+                                    @else
+                                        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 text-sm font-semibold text-white">
+                                            {{ $employee->initials }}
+                                        </div>
+                                    @endif
+                                </td>
                                 <td class="px-4 py-4">
                                     <div class="font-semibold text-zinc-900 dark:text-white">{{ $employee->full_name }}</div>
                                     <div class="text-xs text-zinc-500">{{ $employee->employee_code }} · {{ $employee->job_title }}</div>
@@ -316,7 +419,7 @@
                                         <form
                                             method="POST"
                                             action="{{ route('employees.destroy', $employee) }}"
-                                            onsubmit="return confirm('Delete {{ $employee->full_name }}?');"
+                                            onsubmit="return confirm('Move {{ $employee->full_name }} to trash?');"
                                         >
                                             @csrf
                                             @method('DELETE')
@@ -334,6 +437,7 @@
                                         <form
                                             method="POST"
                                             action="{{ route('employees.update', $employee) }}"
+                                            enctype="multipart/form-data"
                                             class="space-y-4"
                                         >
                                             @csrf
@@ -521,6 +625,48 @@
                                                 </div>
                                             </div>
 
+                                            <div>
+                                                <label class="text-sm font-medium text-zinc-700 dark:text-zinc-100">Photo</label>
+                                                @php
+                                                    $existingPhoto = $employee->photo ? asset('storage/' . $employee->photo) : null;
+                                                @endphp
+                                                <div id="photo-preview-container-edit-{{ $employee->id }}" class="mb-2" style="{{ $existingPhoto ? 'display: block;' : 'display: none;' }}">
+                                                    <img id="photo-preview-edit-{{ $employee->id }}" src="{{ $existingPhoto ?? '' }}" alt="Photo preview" class="h-20 w-20 rounded-full object-cover border-2 border-zinc-300 dark:border-zinc-600">
+                                                </div>
+                                                <input
+                                                    type="file"
+                                                    name="photo"
+                                                    id="photo-input-edit-{{ $employee->id }}"
+                                                    accept="image/jpeg,image/jpg,image/png"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    onchange="
+                                                        const file = this.files[0];
+                                                        const preview = document.getElementById('photo-preview-edit-{{ $employee->id }}');
+                                                        const container = document.getElementById('photo-preview-container-edit-{{ $employee->id }}');
+                                                        const existingPhoto = @js($existingPhoto);
+                                                        if (file && file.type.match('image.*')) {
+                                                            const reader = new FileReader();
+                                                            reader.onload = function(e) {
+                                                                preview.src = e.target.result;
+                                                                container.style.display = 'block';
+                                                            };
+                                                            reader.readAsDataURL(file);
+                                                        } else {
+                                                            if (existingPhoto) {
+                                                                preview.src = existingPhoto;
+                                                                container.style.display = 'block';
+                                                            } else {
+                                                                container.style.display = 'none';
+                                                            }
+                                                        }
+                                                    "
+                                                />
+                                                <p class="mt-1 text-xs text-zinc-500">JPG/PNG only, maximum 2MB</p>
+                                                @error('photo', $bag)
+                                                    <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
+                                                @enderror
+                                            </div>
+
                                             <div class="flex items-center justify-end gap-2">
                                                 <flux:modal.close>
                                                     <flux:button variant="ghost">Cancel</flux:button>
@@ -535,7 +681,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-4 py-6 text-center text-sm text-zinc-500 dark:text-zinc-300">
+                                <td colspan="8" class="px-4 py-6 text-center text-sm text-zinc-500 dark:text-zinc-300">
                                     No employees yet. Use the form above to create the first record.
                                 </td>
                             </tr>
@@ -549,4 +695,5 @@
             </div>
         </div>
     </div>
+
 </x-layouts.app>
